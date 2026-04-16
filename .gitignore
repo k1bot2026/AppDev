@@ -1,0 +1,10 @@
+.DS_Store
+node_modules/
+.expo/
+dist/
+.env
+.env.local
+*.log
+.playwright-mcp/
+ios/build/
+android/build/
