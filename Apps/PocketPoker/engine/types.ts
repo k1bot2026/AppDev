@@ -53,11 +53,19 @@ export type ActionRecord = {
   timestamp: number;
 };
 
+export type PendingPlayer = {
+  playerId: PlayerId;
+  displayName: string;
+  avatarId: string;
+  color: string;
+};
+
 export type GameState = {
   gameId: string;
   phase: Phase;
   config: GameConfig;
   seats: (Seat | null)[];
+  pendingPlayers: Record<PlayerId, PendingPlayer>;
   dealerSeat: number;
   smallBlindSeat: number;
   bigBlindSeat: number;
