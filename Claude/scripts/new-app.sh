@@ -52,14 +52,40 @@ FORMS_DEPS=$(read_json ".dependencies.forms")
 UI_DEPS=$(read_json ".dependencies.ui")
 DEV_DEPS=$(read_json ".devDependencies")
 
+# Install helper: runs a package install command without aborting the whole
+# script if a single group fails (npm/npx commonly exit non-zero on benign
+# peer-dep warnings). Failures are collected and reported at the end so the
+# user can re-run the failed group manually.
+INSTALL_FAILURES=()
+maybe_install() {
+  local label="$1"; shift
+  local pkgs="$1"; shift
+  local cmd_prefix="$*"   # e.g. "npx expo install" or "npm install -D"
+  if [[ -z "$pkgs" ]]; then
+    return 0
+  fi
+  echo "==> Installing $label deps: $pkgs"
+  # Disable -e for the install so a non-zero exit doesn't abort the script.
+  set +e
+  $cmd_prefix $pkgs
+  local rc=$?
+  set -e
+  if [[ $rc -eq 0 ]]; then
+    echo "  ✓ $label installed"
+  else
+    INSTALL_FAILURES+=("$label (exit $rc)")
+    echo "  ⚠ $label install returned exit $rc — continuing; will report at end"
+  fi
+}
+
 echo "==> Installing Expo-compatible runtime deps..."
-[[ -n "$CORE_DEPS" ]] && npx expo install $CORE_DEPS
-[[ -n "$STATE_DEPS" ]] && npx expo install $STATE_DEPS
-[[ -n "$FORMS_DEPS" ]] && npx expo install $FORMS_DEPS
-[[ -n "$UI_DEPS" ]] && npx expo install $UI_DEPS
+maybe_install "core"  "$CORE_DEPS"  npx expo install
+maybe_install "state" "$STATE_DEPS" npx expo install
+maybe_install "forms" "$FORMS_DEPS" npx expo install
+maybe_install "ui"    "$UI_DEPS"    npx expo install
 
 echo "==> Installing dev deps..."
-[[ -n "$DEV_DEPS" ]] && npm install -D $DEV_DEPS
+maybe_install "dev"   "$DEV_DEPS"   npm install -D
 
 echo "==> Scaffolding directories..."
 SCAFFOLD_DIRS=$(node -e "const c = require('$TEMPLATE_JSON'); console.log((c.scaffoldDirs||[]).join(' '));")
@@ -210,5 +236,18 @@ echo ""
 echo "✓ App created at: $APP_PATH"
 echo "  Template: $TEMPLATE"
 echo "  Tracking: $APP_PATH/.claude/"
+
+if [[ ${#INSTALL_FAILURES[@]} -gt 0 ]]; then
+  echo ""
+  echo "⚠ Some dependency groups returned non-zero exit codes:"
+  printf '    - %s\n' "${INSTALL_FAILURES[@]}"
+  echo ""
+  echo "  The app scaffold itself is complete and usable. To retry the failed"
+  echo "  installs, run from the app directory:"
+  echo "    cd $APP_PATH"
+  echo "    npx expo install --fix    # re-aligns Expo-compat deps"
+  echo "    npm install               # ensures all node_modules"
+fi
+
 echo ""
 echo "Next: open in Claude Code with /appdev:open $APP_NAME"
