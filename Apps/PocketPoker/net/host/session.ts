@@ -1,9 +1,12 @@
 import { compare } from 'fast-json-patch';
+import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { reduce, type GameState, type Intent } from '@/engine';
 import { PROTOCOL_VERSION, type ClientMessage, type HostMessage } from '../types';
 import { startHostServer, type ClientHandle, type HostServer } from './wsServer';
 import { advertise, type MdnsAdvertiser } from './mdns';
 import { nanoid } from 'nanoid';
+
+const KEEP_AWAKE_TAG = 'pocketpoker';
 
 export type StartSessionOptions = {
   gameName: string;
@@ -25,6 +28,8 @@ export function startHostSession(opts: StartSessionOptions): HostSession {
   let seqOut = 0;
   const pidByClient = new Map<string, string>();
   const listeners: Array<(s: GameState) => void> = [];
+
+  activateKeepAwakeAsync(KEEP_AWAKE_TAG).catch(() => {});
 
   const server: HostServer = startHostServer({
     port: opts.port ?? 8080,
@@ -131,7 +136,7 @@ export function startHostSession(opts: StartSessionOptions): HostSession {
   }
 
   return {
-    stop: () => { server.stop(); adv.stop(); },
+    stop: () => { server.stop(); adv.stop(); deactivateKeepAwake(KEEP_AWAKE_TAG); },
     applyLocalIntent: (intent) => {
       const prev = state;
       const r = reduce(state, intent);
