@@ -8,3 +8,4 @@ export * from './phases';
 export * from './winner';
 export * from './sidePots';
 export * from './control';
+export * from './reduce';
