@@ -1,191 +1,214 @@
-#!/bin/bash
-# ============================================================
-# Nieuwe App Aanmaken
-# Gebruik: ./new-app.sh <app-naam> [template]
-# Templates: blank, tabs, auth, ecommerce
-# ============================================================
+#!/usr/bin/env bash
+# new-app.sh APPNAME TEMPLATE
+# Creates a new Expo app from a template config.
 
-set -e
+set -euo pipefail
 
-APP_NAME=$1
-TEMPLATE=${2:-"blank"}
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-APPDEV_DIR="$(dirname "$SCRIPT_DIR")"
-APPS_DIR="$(dirname "$APPDEV_DIR")/Apps"
-TEMPLATE_DIR="$APPDEV_DIR/templates"
-CONFIG_DIR="$APPDEV_DIR/config"
+APP_NAME="${1:-}"
+TEMPLATE="${2:-blank-app}"
+APPDEV_ROOT="/Volumes/ProjectData/AppDev"
+APPS_DIR="$APPDEV_ROOT/Apps"
+TEMPLATES_DIR="$APPDEV_ROOT/Claude/templates"
+CONFIGS_DIR="$APPDEV_ROOT/Claude/config"
+APP_PATH="$APPS_DIR/$APP_NAME"
+TEMPLATE_JSON="$TEMPLATES_DIR/$TEMPLATE/template.json"
 
-if [ -z "$APP_NAME" ]; then
-  echo "❌ Gebruik: ./new-app.sh <app-naam> [template]"
-  echo "   Templates: blank, tabs, auth, ecommerce"
+if [[ -z "$APP_NAME" ]]; then
+  echo "ERROR: app name required. Usage: $0 APPNAME [TEMPLATE]" >&2
   exit 1
 fi
 
-# Slug maken (lowercase, geen spaties)
-APP_SLUG=$(echo "$APP_NAME" | tr '[:upper:]' '[:lower:]' | tr ' ' '-' | tr -cd 'a-z0-9-')
-
-echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-echo "  Nieuwe App: $APP_NAME"
-echo "  Slug: $APP_SLUG"
-echo "  Template: $TEMPLATE"
-echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-
-# Check of app al bestaat
-if [ -d "$APPS_DIR/$APP_NAME" ]; then
-  echo "❌ App '$APP_NAME' bestaat al in $APPS_DIR/"
+if [[ ! "$APP_NAME" =~ ^[A-Z][A-Za-z0-9]*$ ]]; then
+  echo "ERROR: app name must be PascalCase (letters and digits, starting with uppercase)" >&2
   exit 1
 fi
 
-# Ga naar Apps directory
+if [[ -d "$APP_PATH" ]]; then
+  echo "ERROR: app already exists at $APP_PATH" >&2
+  exit 1
+fi
+
+if [[ ! -f "$TEMPLATE_JSON" ]]; then
+  echo "ERROR: template '$TEMPLATE' not found at $TEMPLATE_JSON" >&2
+  echo "Available templates:" >&2
+  ls "$TEMPLATES_DIR" >&2
+  exit 1
+fi
+
+echo "==> Creating Expo app: $APP_NAME (template: $TEMPLATE)"
 cd "$APPS_DIR"
+npx create-expo-app@latest "$APP_NAME" --template blank-typescript --yes
 
-# Expo project aanmaken
-echo "📦 Expo project aanmaken..."
-npx create-expo-app@latest "$APP_NAME" --template blank-typescript
-cd "$APP_NAME"
+cd "$APP_PATH"
 
-# Essentiële dependencies installeren
-echo "📦 Dependencies installeren..."
+echo "==> Reading template config..."
+read_json() {
+  node -e "const c = require('$TEMPLATE_JSON'); const v = c$1; if (Array.isArray(v)) console.log(v.join(' ')); else if (v) console.log(v);"
+}
 
-# Navigation
-npx expo install expo-router expo-linking expo-constants expo-status-bar
-npx expo install react-native-safe-area-context react-native-screens
+CORE_DEPS=$(read_json ".dependencies.core")
+STATE_DEPS=$(read_json ".dependencies.state")
+FORMS_DEPS=$(read_json ".dependencies.forms")
+UI_DEPS=$(read_json ".dependencies.ui")
+DEV_DEPS=$(read_json ".devDependencies")
 
-# UI & Visuals
-npx expo install expo-image expo-font expo-splash-screen expo-linear-gradient
-npx expo install react-native-reanimated react-native-gesture-handler
+echo "==> Installing Expo-compatible runtime deps..."
+[[ -n "$CORE_DEPS" ]] && npx expo install $CORE_DEPS
+[[ -n "$STATE_DEPS" ]] && npx expo install $STATE_DEPS
+[[ -n "$FORMS_DEPS" ]] && npx expo install $FORMS_DEPS
+[[ -n "$UI_DEPS" ]] && npx expo install $UI_DEPS
 
-# State Management
-npm install zustand @tanstack/react-query
-npx expo install @react-native-async-storage/async-storage
+echo "==> Installing dev deps..."
+[[ -n "$DEV_DEPS" ]] && npm install -D $DEV_DEPS
 
-# Icons
-npm install lucide-react-native
-npx expo install react-native-svg
+echo "==> Scaffolding directories..."
+SCAFFOLD_DIRS=$(node -e "const c = require('$TEMPLATE_JSON'); console.log((c.scaffoldDirs||[]).join(' '));")
+for dir in $SCAFFOLD_DIRS; do
+  mkdir -p "$APP_PATH/$dir"
+done
 
-# Forms
-npm install react-hook-form zod @hookform/resolvers
+echo "==> Copying config files..."
+cp "$CONFIGS_DIR/eslint-config.json" "$APP_PATH/.eslintrc.json" 2>/dev/null || true
+cp "$CONFIGS_DIR/prettier-config.json" "$APP_PATH/.prettierrc.json" 2>/dev/null || true
+cp "$CONFIGS_DIR/tsconfig-base.json" "$APP_PATH/tsconfig.json" 2>/dev/null || true
+cp "$CONFIGS_DIR/gitignore-template" "$APP_PATH/.gitignore" 2>/dev/null || true
 
-# Secure Storage
-npx expo install expo-secure-store
+echo "==> Scaffolding constants..."
+mkdir -p "$APP_PATH/constants"
+cat > "$APP_PATH/constants/colors.ts" <<'EOF'
+export const colors = {
+  primary: '#1E40AF',
+  secondary: '#475569',
+  background: '#FFFFFF',
+  surface: '#F8FAFC',
+  text: '#0F172A',
+  textMuted: '#64748B',
+  border: '#E2E8F0',
+  success: '#16A34A',
+  warning: '#D97706',
+  error: '#DC2626',
+  onPrimary: '#FFFFFF',
+} as const;
 
-# Haptics
-npx expo install expo-haptics
+export const darkColors = {
+  ...colors,
+  background: '#0A0A0A',
+  surface: '#171717',
+  text: '#F8FAFC',
+  textMuted: '#A1A1AA',
+  border: '#27272A',
+} as const;
 
-# Dev tools
-npm install -D @typescript-eslint/eslint-plugin @typescript-eslint/parser eslint prettier eslint-config-prettier
+export type ColorToken = keyof typeof colors;
+EOF
 
-echo "📁 Mapstructuur aanmaken..."
-mkdir -p src/components/ui
-mkdir -p src/components/layout
-mkdir -p src/components/forms
-mkdir -p src/screens
-mkdir -p src/hooks
-mkdir -p src/services
-mkdir -p src/stores
-mkdir -p src/utils
-mkdir -p src/theme
-mkdir -p src/types
-mkdir -p src/assets/images
-mkdir -p src/assets/fonts
-mkdir -p src/assets/icons
-mkdir -p src/providers
-mkdir -p .claude
+cat > "$APP_PATH/constants/spacing.ts" <<'EOF'
+export const spacing = {
+  xs: 4,
+  sm: 8,
+  md: 16,
+  lg: 24,
+  xl: 32,
+  '2xl': 48,
+  '3xl': 64,
+} as const;
 
-# Claude project tracking bestanden
-echo "📝 Claude project bestanden aanmaken..."
+export type SpacingToken = keyof typeof spacing;
+EOF
 
-cat > .claude/project-brief.md << 'BRIEF'
-# Project Brief
+cat > "$APP_PATH/constants/typography.ts" <<'EOF'
+export const typography = {
+  heading1: { fontSize: 32, lineHeight: 40, fontWeight: '700' as const },
+  heading2: { fontSize: 24, lineHeight: 32, fontWeight: '700' as const },
+  heading3: { fontSize: 20, lineHeight: 28, fontWeight: '600' as const },
+  body: { fontSize: 16, lineHeight: 24, fontWeight: '400' as const },
+  bodySmall: { fontSize: 14, lineHeight: 20, fontWeight: '400' as const },
+  caption: { fontSize: 12, lineHeight: 16, fontWeight: '400' as const },
+} as const;
 
-## App Naam
-[Naam]
+export type TypographyToken = keyof typeof typography;
+EOF
 
-## Concept
-[Beschrijving]
+echo "==> Scaffolding per-app .claude/ tracking..."
+mkdir -p "$APP_PATH/.claude/design-handoffs"
 
-## Doelgroep
-[Beschrijving]
+cat > "$APP_PATH/.claude/project-brief.md" <<EOF
+# Project Brief — $APP_NAME
+
+**Created:** $(date +%Y-%m-%d)
+**Template:** $TEMPLATE
+
+## Purpose
+<filled in during intake>
+
+## Target Audience
+<filled in during intake>
 
 ## Platform
-- [ ] iOS
-- [ ] Android
+<iOS / Android / both>
 
-## Kern Features
-### Must Have
-- [ ] Feature 1
+## Core Features
+- <feature 1>
+- <feature 2>
 
-### Should Have
-- [ ] Feature 2
+## Constraints
+<technical, business, or design constraints>
 
-### Could Have
-- [ ] Feature 3
+## Style
+<visual direction, mood, references>
+EOF
 
-## Design Richting
-[Stijl, kleuren, sfeer]
+cat > "$APP_PATH/.claude/session-log.md" <<EOF
+# Session Log — $APP_NAME
 
-## Technische Overwegingen
-[Backend, API's, etc.]
-BRIEF
+## $(date +%Y-%m-%d) — Initial scaffold
+- Created from template: $TEMPLATE
+- Installed dependencies
+- Scaffolded directories and base constants
+EOF
 
-cat > .claude/session-log.md << 'LOG'
-# Session Log
+cat > "$APP_PATH/.claude/design-decisions.md" <<EOF
+# Design Decisions — $APP_NAME
 
-## Sessie 1 — [Datum]
-### Wat is er gedaan
-- Project opgezet
+## $(date +%Y-%m-%d) — Template choice
+- Chose template: $TEMPLATE
+- Rationale: <intake-driven>
+EOF
 
-### Beslissingen
-- Template: [template]
+cat > "$APP_PATH/.claude/todo.md" <<EOF
+# Todo — $APP_NAME
 
-### Volgende stappen
-- Intake gesprek voltooien
-- Design systeem configureren
-LOG
-
-cat > .claude/todo.md << 'TODO'
-# Todo
-
-## In Progress
-- [ ] Project intake voltooien
-
-## Backlog
-- [ ] Design systeem configureren
-- [ ] Navigatie structuur opzetten
-- [ ] Basis componenten bouwen
-- [ ] Eerste scherm ontwerpen
-- [ ] Eerste scherm bouwen
+## Open
+- [ ] Complete intake (purpose, audience, features)
+- [ ] Run /appdev:design to start design exploration
 
 ## Done
-- [x] Project opgezet
-TODO
+- [x] Project scaffold
+EOF
 
-cat > .claude/design-decisions.md << 'DESIGN'
-# Design Decisions
-
-## [Datum] — Project Setup
-**Beslissing**: Template [template] gekozen
-**Reden**: [reden]
-**Alternatieven overwogen**: [alternatieven]
-DESIGN
-
-# Configuratie bestanden kopiëren
-echo "⚙️  Configuratie bestanden instellen..."
-
-if [ -f "$CONFIG_DIR/eslint-config.json" ]; then
-  cp "$CONFIG_DIR/eslint-config.json" .eslintrc.json
-fi
-
-if [ -f "$CONFIG_DIR/prettier-config.json" ]; then
-  cp "$CONFIG_DIR/prettier-config.json" .prettierrc.json
-fi
+cat > "$APP_PATH/app.json" <<EOF
+{
+  "expo": {
+    "name": "$APP_NAME",
+    "slug": "$(echo $APP_NAME | tr '[:upper:]' '[:lower:]')",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#FFFFFF"
+    },
+    "ios": { "supportsTablet": true, "bundleIdentifier": "com.appdev.$(echo $APP_NAME | tr '[:upper:]' '[:lower:]')" },
+    "android": { "package": "com.appdev.$(echo $APP_NAME | tr '[:upper:]' '[:lower:]')" }
+  }
+}
+EOF
 
 echo ""
-echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-echo "  ✅ App '$APP_NAME' is aangemaakt!"
-echo "  📁 Locatie: $APPS_DIR/$APP_NAME"
+echo "✓ App created at: $APP_PATH"
+echo "  Template: $TEMPLATE"
+echo "  Tracking: $APP_PATH/.claude/"
 echo ""
-echo "  Volgende stappen:"
-echo "  1. cd $APPS_DIR/$APP_NAME"
-echo "  2. npx expo start"
-echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "Next: open in Claude Code with /appdev:open $APP_NAME"
