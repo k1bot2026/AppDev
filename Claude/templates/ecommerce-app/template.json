@@ -1,0 +1,59 @@
+{
+  "name": "ecommerce-app",
+  "description": "Tabs + nested stacks: home, categories, cart, account, product detail. Includes Stripe SDK.",
+  "dependencies": {
+    "core": [
+      "expo-router",
+      "react-native-reanimated",
+      "react-native-gesture-handler",
+      "react-native-safe-area-context",
+      "react-native-screens",
+      "expo-status-bar",
+      "expo-image",
+      "expo-linking",
+      "expo-constants",
+      "expo-haptics",
+      "expo-secure-store"
+    ],
+    "state": ["zustand", "@tanstack/react-query"],
+    "forms": ["react-hook-form", "zod"],
+    "ui": ["moti", "lucide-react-native"],
+    "payments": ["@stripe/stripe-react-native"]
+  },
+  "devDependencies": [
+    "jest",
+    "jest-expo",
+    "@testing-library/react-native",
+    "@types/react",
+    "eslint",
+    "prettier"
+  ],
+  "navigation": {
+    "type": "tabs+nested-stacks",
+    "screens": [
+      "HomeScreen", "CategoriesScreen", "CartScreen", "AccountScreen",
+      "ProductDetailScreen", "CheckoutScreen"
+    ],
+    "layout": "app/(tabs)/_layout.tsx + nested stacks per tab"
+  },
+  "scaffoldDirs": [
+    "app/(tabs)",
+    "app/(tabs)/home",
+    "app/(tabs)/categories",
+    "app/(tabs)/cart",
+    "app/(tabs)/account",
+    "components/ui",
+    "components/shared",
+    "components/product",
+    "components/forms",
+    "hooks",
+    "stores",
+    "services",
+    "schemas",
+    "utils",
+    "types",
+    "constants",
+    "assets/images",
+    "assets/fonts"
+  ]
+}
