@@ -1,0 +1,49 @@
+{
+  "env": {
+    "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1"
+  },
+  "permissions": {
+    "allow": [
+      "Bash(node --version)",
+      "Bash(npm --version)",
+      "Bash(npx *)",
+      "Bash(npm install *)",
+      "Bash(npm uninstall *)",
+      "Bash(npm update *)",
+      "Bash(npm run *)",
+      "Bash(npm list *)",
+      "Bash(expo *)",
+      "Bash(npx expo *)",
+      "Bash(eas *)",
+      "Bash(npx eas *)",
+      "Bash(bash /Volumes/ProjectData/AppDev/Claude/scripts/*)",
+      "Bash(chmod +x /Volumes/ProjectData/AppDev/Claude/scripts/*)",
+      "Bash(mkdir -p /Volumes/ProjectData/AppDev/Apps/*)",
+      "Bash(ls /Volumes/ProjectData/AppDev/Apps/*)",
+      "Bash(cd /Volumes/ProjectData/AppDev/Apps/* && *)",
+      "Bash(xcrun simctl *)",
+      "Bash(adb *)",
+      "Bash(open -a Simulator *)",
+      "Bash(jest *)",
+      "Bash(npx jest *)",
+      "Bash(npx tsc *)",
+      "Bash(npx eslint *)",
+      "Bash(npx prettier *)",
+      "Bash(curl -s http://localhost:*)",
+      "Bash(lsof -i :*)",
+      "Bash(du -sh /Volumes/ProjectData/AppDev/*)",
+      "WebFetch(domain:docs.expo.dev)",
+      "WebFetch(domain:reactnative.dev)",
+      "WebFetch(domain:docs.anthropic.com)",
+      "WebFetch(domain:tanstack.com)",
+      "WebFetch(domain:zustand-demo.pmnd.rs)",
+      "mcp__playwright__*",
+      "mcp__xcodebuild__*",
+      "mcp__android-adb__*",
+      "Bash(node -e \"JSON.parse\\(require\\('fs'\\).readFileSync\\('/Volumes/ProjectData/AppDev/.claude/settings.local.json'\\)\\)\")",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git check-ignore:*)"
+    ]
+  }
+}
