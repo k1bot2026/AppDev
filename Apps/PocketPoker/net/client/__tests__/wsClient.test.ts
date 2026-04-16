@@ -1,5 +1,12 @@
 let capturedCallback: any = null;
-const mockSocket = {
+type MockSocket = {
+  write: jest.Mock;
+  destroy: jest.Mock;
+  on: jest.Mock;
+  _handlers: Record<string, any>;
+  _emit: (event: string, ...args: any[]) => void;
+};
+const mockSocket: MockSocket = {
   write: jest.fn(),
   destroy: jest.fn(),
   on: jest.fn((event: string, handler: any) => {
