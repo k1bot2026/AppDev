@@ -1,0 +1,48 @@
+{
+  "name": "tabs-app",
+  "description": "Tab-based app with bottom navigation, 3 starter screens, full state + forms stack.",
+  "dependencies": {
+    "core": [
+      "expo-router",
+      "react-native-reanimated",
+      "react-native-gesture-handler",
+      "react-native-safe-area-context",
+      "react-native-screens",
+      "expo-status-bar",
+      "expo-image",
+      "expo-linking",
+      "expo-constants",
+      "expo-haptics"
+    ],
+    "state": ["zustand", "@tanstack/react-query"],
+    "forms": ["react-hook-form", "zod"],
+    "ui": ["moti", "lucide-react-native"]
+  },
+  "devDependencies": [
+    "jest",
+    "jest-expo",
+    "@testing-library/react-native",
+    "@types/react",
+    "eslint",
+    "prettier"
+  ],
+  "navigation": {
+    "type": "tabs",
+    "screens": ["HomeScreen", "SearchScreen", "ProfileScreen"],
+    "layout": "app/(tabs)/_layout.tsx"
+  },
+  "scaffoldDirs": [
+    "app/(tabs)",
+    "components/ui",
+    "components/shared",
+    "hooks",
+    "stores",
+    "services",
+    "schemas",
+    "utils",
+    "types",
+    "constants",
+    "assets/images",
+    "assets/fonts"
+  ]
+}
