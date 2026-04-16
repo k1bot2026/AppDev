@@ -1,45 +1,57 @@
-#!/bin/bash
-# ============================================================
-# Start Preview — Expo Dev Server + Simulator/Emulator
-# Gebruik: ./start-preview.sh [ios|android|both]
-# ============================================================
+#!/usr/bin/env bash
+# start-preview.sh APPNAME [TARGET]
+# TARGET: ios | android | web | both | all (default: web)
+set -euo pipefail
 
-PLATFORM=${1:-"ios"}
-APP_DIR=$(pwd)
+APP_NAME="${1:-}"
+TARGET="${2:-web}"
+APPDEV_ROOT="/Volumes/ProjectData/AppDev"
+APP_PATH="$APPDEV_ROOT/Apps/$APP_NAME"
 
-# Check of we in een Expo project zitten
-if [ ! -f "package.json" ] || ! grep -q "expo" package.json; then
-  echo "❌ Dit is geen Expo project. Navigeer eerst naar een app directory."
-  echo "   Gebruik: cd AppDev/Apps/APPNAAM"
+if [[ -z "$APP_NAME" ]]; then
+  echo "ERROR: app name required. Usage: $0 APPNAME [TARGET]" >&2
   exit 1
 fi
 
-echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-echo "  🚀 Preview starten"
-echo "  📁 App: $(basename "$APP_DIR")"
-echo "  📱 Platform: $PLATFORM"
-echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+if [[ ! -d "$APP_PATH" ]]; then
+  echo "ERROR: app not found at $APP_PATH" >&2
+  exit 1
+fi
 
-case $PLATFORM in
+cd "$APP_PATH"
+
+case "$TARGET" in
   ios)
-    echo "📱 iOS Simulator openen..."
+    echo "==> Booting iOS Simulator..."
+    xcrun simctl boot "iPhone 15 Pro" 2>/dev/null || true
+    open -a Simulator
+    echo "==> Starting Expo (iOS)..."
     npx expo start --ios
     ;;
   android)
-    echo "🤖 Android Emulator openen..."
+    echo "==> Looking for running Android Emulator..."
+    if ! adb devices | grep -q emulator; then
+      echo "==> No emulator running. Listing AVDs..."
+      emulator -list-avds || { echo "Install Android Studio first." >&2; exit 1; }
+      echo "Start an emulator with: emulator -avd <name> &"
+      exit 1
+    fi
+    echo "==> Starting Expo (Android)..."
     npx expo start --android
     ;;
-  both)
-    echo "📱🤖 Beide platforms openen..."
-    npx expo start --ios --android
-    ;;
   web)
-    echo "🌐 Web preview openen..."
+    echo "==> Starting Expo (Web)..."
     npx expo start --web
     ;;
+  both|all)
+    echo "==> Booting iOS Simulator..."
+    xcrun simctl boot "iPhone 15 Pro" 2>/dev/null || true
+    open -a Simulator
+    echo "==> Starting Expo (dev menu)..."
+    npx expo start
+    ;;
   *)
-    echo "❌ Onbekend platform: $PLATFORM"
-    echo "   Gebruik: ios, android, both, of web"
+    echo "ERROR: unknown target '$TARGET'. Use ios | android | web | both" >&2
     exit 1
     ;;
 esac
