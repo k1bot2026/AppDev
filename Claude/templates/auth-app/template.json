@@ -13,11 +13,13 @@
       "expo-linking",
       "expo-constants",
       "expo-haptics",
-      "expo-secure-store"
+      "expo-secure-store",
+      "react-dom",
+      "react-native-web"
     ],
     "state": ["zustand", "@tanstack/react-query"],
     "forms": ["react-hook-form", "zod"],
-    "ui": ["moti", "lucide-react-native"]
+    "ui": ["moti", "lucide-react-native", "react-native-svg"]
   },
   "devDependencies": [
     "jest",

@@ -11,11 +11,13 @@
       "expo-status-bar",
       "expo-image",
       "expo-linking",
-      "expo-constants"
+      "expo-constants",
+      "react-dom",
+      "react-native-web"
     ],
     "state": [],
     "forms": [],
-    "ui": ["lucide-react-native"]
+    "ui": ["lucide-react-native", "react-native-svg"]
   },
   "devDependencies": [
     "jest",
