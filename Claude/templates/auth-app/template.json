@@ -1,0 +1,51 @@
+{
+  "name": "auth-app",
+  "description": "Tabs + auth flow (login, register, profile) with SecureStore for tokens.",
+  "dependencies": {
+    "core": [
+      "expo-router",
+      "react-native-reanimated",
+      "react-native-gesture-handler",
+      "react-native-safe-area-context",
+      "react-native-screens",
+      "expo-status-bar",
+      "expo-image",
+      "expo-linking",
+      "expo-constants",
+      "expo-haptics",
+      "expo-secure-store"
+    ],
+    "state": ["zustand", "@tanstack/react-query"],
+    "forms": ["react-hook-form", "zod"],
+    "ui": ["moti", "lucide-react-native"]
+  },
+  "devDependencies": [
+    "jest",
+    "jest-expo",
+    "@testing-library/react-native",
+    "@types/react",
+    "eslint",
+    "prettier"
+  ],
+  "navigation": {
+    "type": "auth+tabs",
+    "screens": ["LoginScreen", "RegisterScreen", "HomeScreen", "ProfileScreen"],
+    "layout": "app/_layout.tsx + app/(auth)/_layout.tsx + app/(tabs)/_layout.tsx"
+  },
+  "scaffoldDirs": [
+    "app/(auth)",
+    "app/(tabs)",
+    "components/ui",
+    "components/shared",
+    "components/forms",
+    "hooks",
+    "stores",
+    "services",
+    "schemas",
+    "utils",
+    "types",
+    "constants",
+    "assets/images",
+    "assets/fonts"
+  ]
+}
