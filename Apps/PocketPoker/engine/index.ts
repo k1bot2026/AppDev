@@ -6,3 +6,4 @@ export * from './rotation';
 export * from './betting';
 export * from './phases';
 export * from './winner';
+export * from './sidePots';
