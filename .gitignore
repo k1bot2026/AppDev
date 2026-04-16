@@ -1,10 +1,39 @@
+# OS
 .DS_Store
+Thumbs.db
+
+# Node / build
 node_modules/
 .expo/
 dist/
+coverage/
+*.log
+*.tsbuildinfo
+
+# Env / secrets
 .env
 .env.local
-*.log
-.playwright-mcp/
+.env.production
+
+# Native build outputs
 ios/build/
 android/build/
+
+# Native code signing — NEVER commit
+*.keystore
+*.jks
+*.p12
+*.key
+*.mobileprovision
+*.cer
+google-services.json
+GoogleService-Info.plist
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*~
+
+# MCP cache
+.playwright-mcp/
