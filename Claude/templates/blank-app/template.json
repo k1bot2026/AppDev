@@ -1,0 +1,41 @@
+{
+  "name": "blank-app",
+  "description": "Minimal Expo app with stack navigation and a single home screen.",
+  "dependencies": {
+    "core": [
+      "expo-router",
+      "react-native-reanimated",
+      "react-native-gesture-handler",
+      "react-native-safe-area-context",
+      "react-native-screens",
+      "expo-status-bar",
+      "expo-image",
+      "expo-linking",
+      "expo-constants"
+    ],
+    "state": [],
+    "forms": [],
+    "ui": ["lucide-react-native"]
+  },
+  "devDependencies": [
+    "jest",
+    "jest-expo",
+    "@testing-library/react-native",
+    "@types/react",
+    "eslint",
+    "prettier"
+  ],
+  "navigation": {
+    "type": "stack",
+    "screens": ["HomeScreen"],
+    "layout": "app/_layout.tsx"
+  },
+  "scaffoldDirs": [
+    "app",
+    "components",
+    "hooks",
+    "constants",
+    "assets/images",
+    "assets/fonts"
+  ]
+}
