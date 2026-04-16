@@ -76,7 +76,8 @@ export function applyCall(state: GameState, intent: Extract<Intent, { kind: 'CAL
   const idx = state.actingSeat!;
   const seats = [...state.seats];
   seats[idx] = newSeat;
-  const newState = _afterAction(state, seats, idx);
+  const stateWithPot = { ...state, pot: { ...state.pot, main: state.pot.main + actualDelta } };
+  const newState = _afterAction(stateWithPot, seats, idx);
   return {
     ok: true,
     state: newState,
@@ -126,6 +127,7 @@ export function applyRaise(state: GameState, intent: Extract<Intent, { kind: 'RA
     state: {
       ...state,
       seats,
+      pot: { ...state.pot, main: state.pot.main + delta },
       currentBet: raiseTo,
       minRaise: Math.max(state.minRaise, raiseSize),
       lastAggressorSeat: idx,
@@ -160,6 +162,7 @@ export function applyAllIn(state: GameState, intent: Extract<Intent, { kind: 'AL
   let newCurrentBet = state.currentBet;
   let newMinRaise = state.minRaise;
   let newLastAggressor = state.lastAggressorSeat;
+  const additionalChips = seat.stack; // chips added from stack to pot
 
   if (newTotal > state.currentBet) {
     newCurrentBet = newTotal;
@@ -181,6 +184,7 @@ export function applyAllIn(state: GameState, intent: Extract<Intent, { kind: 'AL
     state: {
       ...state,
       seats,
+      pot: { ...state.pot, main: state.pot.main + additionalChips },
       currentBet: newCurrentBet,
       minRaise: newMinRaise,
       lastAggressorSeat: newLastAggressor,
