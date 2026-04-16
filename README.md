@@ -122,12 +122,29 @@ Zie `Claude/docs/COMMANDS.md` voor de volledige lijst.
 | **Testing** | Jest + RNTL |
 | **Build** | EAS Build |
 
+## Platform Targets
+
+You don't need every toolchain installed to start building. Pick the loop that matches what you have:
+
+| Target | Command | Requires | Notes |
+|---|---|---|---|
+| **Expo Web (browser)** | `/appdev:preview` | Just Node.js | **Recommended default.** Fastest hot-reload loop. Drives most design + logic iteration. |
+| **Expo Go on iPhone** | `/appdev:preview` then scan QR | iPhone with Expo Go app | Real iOS validation, **no Xcode needed**. Best fallback if you can't install Xcode. |
+| **iOS Simulator** | `/appdev:preview-ios` | Xcode | Optional. Native simulator on your Mac. |
+| **Android Emulator** | `/appdev:preview-android` | Android Studio | Optional. Native emulator on your Mac. |
+| **iOS local build** | `/appdev:build-ios` | Xcode | Optional. Cloud alternative: `npx eas build --platform ios` (no `--local`). |
+| **Android local build** | `/appdev:build-android` | Android Studio + JDK | Optional. Cloud alternative same as above. |
+
+**No Xcode? No problem.** Use Expo Web for design iteration and Expo Go on a physical iPhone for native validation. EAS Build (cloud) handles release builds without local Xcode.
+
+If iCloud blocks the App Store install of Xcode, you can download Xcode `.xip` directly from [developer.apple.com](https://developer.apple.com/download) using a free Apple Developer account (separate from iCloud).
+
 ## Vereisten
 
 - macOS (Mac mini, MacBook, iMac)
-- Xcode (voor iOS Simulator)
-- Android Studio (voor Android Emulator)
 - Node.js 18+
 - Claude Code
+- Xcode — *optional*, only for iOS Simulator and local iOS builds (see Platform Targets above)
+- Android Studio — *optional*, only for Android Emulator and local Android builds
 
 Zie `Claude/docs/SETUP.md` voor de volledige installatie handleiding.
