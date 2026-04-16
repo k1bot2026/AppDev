@@ -1,7 +1,7 @@
 ---
 name: qa-tester
 description: Cross-platform QA. Runs unit tests, validates UI on iOS Simulator + Android Emulator + Expo Web, reports bugs with repro steps.
-tools: Read, Glob, Grep, Bash
+tools: Read, Glob, Grep, Bash, mcp__playwright__*, mcp__xcodebuild__*, mcp__android-adb__*
 model: sonnet
 ---
 
