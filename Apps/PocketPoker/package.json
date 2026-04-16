@@ -33,7 +33,12 @@
     "zustand": "^5.0.12"
   },
   "devDependencies": {
+    "@testing-library/react-native": "^13.3.3",
     "@types/react": "~19.1.0",
+    "eslint": "^10.2.0",
+    "jest": "^30.3.0",
+    "jest-expo": "^55.0.16",
+    "prettier": "^3.8.3",
     "typescript": "~5.9.2"
   },
   "private": true
