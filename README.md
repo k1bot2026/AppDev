@@ -1,150 +1,275 @@
-# AppDev — Mobile App Development Environment
+# AppDev -- Mobile Development Workspace
 
-> Bouw professionele iOS & Android apps met Claude Code via React Native (Expo)
+[![Expo SDK 54](https://img.shields.io/badge/Expo_SDK-54-%23000020?logo=expo&logoColor=white)](https://expo.dev)
+[![React Native 0.81](https://img.shields.io/badge/React_Native-0.81-%2361dafb?logo=react&logoColor=black)](https://reactnative.dev)
+[![TypeScript 5.9](https://img.shields.io/badge/TypeScript-5.9-%233178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![React 19](https://img.shields.io/badge/React-19-%2361dafb?logo=react&logoColor=black)](https://react.dev)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-## Quick Start
+A fully wired Claude Code workspace for building professional iOS and Android apps. Six specialized AI agents and 37 slash commands handle the full lifecycle from design through deployment.
 
-### Eerste keer? Setup je Mac:
+---
+
+## Projects
+
+### PocketPoker
+
+A local-network poker chip tracker for in-person games. Your phone replaces physical chips -- no internet required.
+
+| Feature | Description |
+|---------|-------------|
+| **LAN Discovery** | Host creates a game; players join via mDNS auto-discovery or manual IP entry |
+| **Real-Time Sync** | Chip stacks tracked in real-time across all connected devices via TCP + JSON Patch |
+| **Physical Mode** | Designated dealer advances phases (Flop / Turn / River) and declares winners manually |
+| **Persistence** | Player profiles and stats persist between sessions via SQLite |
+| **Offline-First** | No internet required -- everything runs over local WiFi |
+
+**Tech:** Expo SDK 54, React Native 0.81, TypeScript 5.9, Zustand, expo-sqlite, react-native-tcp-socket, react-native-zeroconf
+
+**Status:** Milestone 1 complete. See `Apps/PocketPoker/README.md` for full details.
+
+---
+
+## Tech Stack
+
+| Category | Tool |
+|----------|------|
+| **Framework** | React Native + Expo (SDK 54) |
+| **Language** | TypeScript 5.9 |
+| **React** | React 19 |
+| **Navigation** | Expo Router 6 (file-based) |
+| **State Management** | Zustand 5 (UI), TanStack Query 5 (server state) |
+| **Animations** | Reanimated 4 + Moti |
+| **Forms** | React Hook Form 7 + Zod 4 |
+| **Icons** | Lucide React Native |
+| **Testing** | Jest 29 + React Native Testing Library |
+| **Linting** | ESLint 10 + Prettier 3 |
+| **Build** | EAS Build |
+
+---
+
+## Getting Started
+
+### Prerequisites
+
+- macOS (Mac mini, MacBook, or iMac)
+- Node.js 18+
+- Claude Code
+
+Optional (for native builds):
+- Xcode -- iOS Simulator and local iOS builds
+- Android Studio -- Android Emulator and local Android builds
+
+> **No Xcode? No problem.** Use Expo Web for design iteration and Expo Go on a physical iPhone for native validation. EAS Build (cloud) handles release builds without local Xcode.
+
+### Initial Setup
+
 ```bash
+# Run the one-time environment setup
 cd Claude/scripts
 chmod +x setup-environment.sh
 ./setup-environment.sh
 ```
 
-### Start Claude Code:
+### Start Working
+
 ```bash
+# Launch Claude Code in the workspace
 cd AppDev
 claude
 ```
 
-### Maak je eerste app:
+### Create a New App
+
 ```
 /appdev:new-app
 ```
 
+This starts an interactive intake process: purpose, audience, platform, features -- then scaffolds the project, sets up the design system, and begins the build phase.
+
+### Development Loop
+
+| Target | Command | Requires |
+|--------|---------|----------|
+| **Expo Web (browser)** | `/appdev:preview` | Node.js only |
+| **Expo Go on iPhone** | `/appdev:preview` then scan QR | iPhone with Expo Go |
+| **iOS Simulator** | `/appdev:preview-ios` | Xcode |
+| **Android Emulator** | `/appdev:preview-android` | Android Studio |
+
 ---
 
-## Mappenstructuur
+## Available Commands
+
+37 `/appdev:*` slash commands organized by workflow phase.
+
+### App Management
+
+| Command | Description |
+|---------|-------------|
+| `/appdev:new-app` | Create a new app (interactive intake, scaffold, design, build) |
+| `/appdev:open APPNAME` | Resume work on an existing app |
+| `/appdev:list` | List all apps with status |
+| `/appdev:delete APPNAME` | Delete an app (with confirmation) |
+| `/appdev:status` | Show current app progress and open tasks |
+| `/appdev:help` | List all commands |
+
+### Development
+
+| Command | Description |
+|---------|-------------|
+| `/appdev:preview` | Start Expo dev server + open Expo Web preview |
+| `/appdev:preview-ios` | Boot iOS Simulator and run app |
+| `/appdev:preview-android` | Boot Android Emulator and run app |
+| `/appdev:preview-both` | Both simulators in parallel |
+| `/appdev:preview-stop` | Stop dev server |
+| `/appdev:reload` | Force-reload app in simulator |
+
+### Design and UI
+
+| Command | Description |
+|---------|-------------|
+| `/appdev:design` | Start design exploration with the UI Designer agent |
+| `/appdev:screens` | List all screens with implementation status |
+| `/appdev:add-screen NAME` | Scaffold a new screen |
+| `/appdev:theme` | View or edit current theme (colors, fonts, spacing) |
+| `/appdev:components` | List all components with usage counts |
+| `/appdev:add-component NAME` | Create a new reusable component (TDD-first) |
+
+### Packages
+
+| Command | Description |
+|---------|-------------|
+| `/appdev:install PACKAGE` | Install via `npx expo install` (Expo-compatible) |
+| `/appdev:uninstall PACKAGE` | Remove a package |
+| `/appdev:update` | Update all dependencies |
+| `/appdev:deps` | Show installed packages |
+
+### Testing and Quality
+
+| Command | Description |
+|---------|-------------|
+| `/appdev:test` | Run full test suite (with debugging on failure) |
+| `/appdev:test FILE` | Run tests for a specific file |
+| `/appdev:lint` | Run ESLint + Prettier check |
+| `/appdev:lint-fix` | Auto-fix linting issues |
+| `/appdev:typecheck` | Run TypeScript type checker |
+
+### Build and Deploy
+
+| Command | Description |
+|---------|-------------|
+| `/appdev:build-ios` | iOS development build (with pre-build verification) |
+| `/appdev:build-android` | Android development build |
+| `/appdev:build-production` | Production builds for both platforms |
+| `/appdev:export` | Export project bundle for manual deployment |
+
+### Session and Documentation
+
+| Command | Description |
+|---------|-------------|
+| `/appdev:todo` | Show current app's task list |
+| `/appdev:todo-add TASK` | Add a task to the task list |
+| `/appdev:log` | View session history |
+| `/appdev:decisions` | View design decisions log |
+| `/appdev:brief` | View or edit project brief |
+| `/appdev:clean` | Remove caches, node_modules, temp files |
+
+---
+
+## Agent Team
+
+Six specialized Claude Code agents collaborate through the Agent Teams system. Each agent handles a distinct phase of the development lifecycle.
+
+| Agent | Role | Active During |
+|-------|------|---------------|
+| **Lead Agent** | Orchestrates workflows, delegates tasks, manages sessions | All commands |
+| **UI/UX Designer** | Designs screens, tokens, wireframes | Design phase |
+| **Frontend Dev** | Implements screens and components (TDD approach) | Build phase |
+| **Backend Dev** | API integration, auth, data layer | When backend is needed |
+| **QA Tester** | Cross-platform validation and testing | Test phase |
+| **DevOps** | EAS builds, code signing, store prep | Build and deploy phase |
+
+### MCP Integrations
+
+| Server | Purpose |
+|--------|---------|
+| **Playwright** | Expo Web preview, browser-based design iteration |
+| **XcodeBuild** | iOS Simulator control (boot, install, screenshot, logs) |
+| **Android ADB** | Android Emulator control (boot, install, logcat, screenshots) |
+
+---
+
+## Project Structure
 
 ```
 AppDev/
-├── CLAUDE.md              → Master configuratie (Claude Code leest dit)
-├── README.md              → Dit bestand
+├── .claude/
+│   ├── agents/            # 6 specialized agent definitions
+│   └── skills/            # 37 /appdev:* slash commands
+├── .mcp.json              # Playwright, XcodeBuild, Android ADB servers
+├── CLAUDE.md              # Workspace configuration for Claude Code
+├── README.md              # This file
 │
-├── Claude/                → Claude's werkruimte
-│   ├── agents/            → Agent team definities (6 agents)
-│   │   ├── lead-agent.md          → Orchestrator & projectmanager
-│   │   ├── ui-designer.md         → UI/UX ontwerp specialist
-│   │   ├── frontend-dev.md        → React Native developer
-│   │   ├── backend-dev.md         → API & database specialist
-│   │   ├── qa-tester.md           → Testing & kwaliteit
-│   │   └── devops-agent.md        → Build & deployment
-│   │
-│   ├── skills/            → Kennis & referentie documenten
-│   │   ├── design-system.md       → Kleuren, fonts, spacing systeem
-│   │   ├── component-library.md   → Standaard UI componenten
-│   │   ├── navigation-patterns.md → Tab, stack, drawer patronen
-│   │   ├── state-management.md    → Zustand, TanStack Query, forms
-│   │   ├── api-integration.md     → API client, offline, performance
-│   │   ├── native-features.md     → Camera, GPS, notifications, etc.
-│   │   └── app-store-guidelines.md→ iOS & Android store vereisten
-│   │
-│   ├── templates/         → Startpunt templates voor nieuwe apps
-│   │   ├── blank-app/            → Lege basis app
-│   │   ├── tabs-app/             → App met bottom tabs
-│   │   ├── auth-app/             → App met login/register
-│   │   └── ecommerce-app/        → Webshop app
-│   │
-│   ├── scripts/           → Automatisering scripts
-│   │   ├── setup-environment.sh   → Mac setup (eenmalig)
-│   │   ├── new-app.sh            → Nieuwe app aanmaken
-│   │   ├── start-preview.sh      → Simulator starten
-│   │   ├── build.sh              → iOS/Android builds
-│   │   ├── run-tests.sh          → Test suite runner
-│   │   └── clean.sh              → Cache opruimen
-│   │
-│   ├── config/            → Standaard configuraties
-│   │   ├── eslint-config.json     → Code linting regels
-│   │   ├── prettier-config.json   → Code formatting
-│   │   └── tsconfig-base.json     → TypeScript configuratie
-│   │
-│   └── docs/              → Documentatie
-│       ├── COMMANDS.md            → Alle /appdev commands
-│       ├── SETUP.md               → Installatie handleiding
-│       ├── WORKFLOW.md            → Development workflow
-│       └── TROUBLESHOOTING.md     → Veelvoorkomende problemen
+├── Claude/                # Claude's workspace
+│   ├── config/            # ESLint, Prettier, tsconfig defaults
+│   ├── docs/              # SETUP, WORKFLOW, TROUBLESHOOTING, COMMANDS
+│   ├── knowledge/         # Reference docs (design system, navigation, etc.)
+│   ├── scripts/           # Shell scripts called by commands
+│   └── templates/         # App templates (blank, tabs, auth, ecommerce)
 │
-├── Apps/                  → Alle app projecten
-│   └── (hier komen je apps)
+├── Apps/                  # All app projects
+│   └── PocketPoker/       # LAN poker chip tracker (M1 complete)
 │
-└── Shared/                → Gedeelde resources
-    ├── components/        → Herbruikbare UI componenten
-    │   └── Button.tsx
-    ├── hooks/             → Gedeelde hooks
-    │   └── useTheme.ts
-    ├── utils/             → Gedeelde utilities
-    │   └── helpers.ts
-    └── assets/            → Gedeelde assets
-        ├── icons/
-        └── fonts/
+└── Shared/                # Cross-app reusable code
+    ├── components/        # Shared UI components
+    ├── hooks/             # Shared React hooks
+    ├── utils/             # Shared utility functions
+    └── assets/            # Shared icons and fonts
 ```
 
-## Commands Overzicht
+### Per-App Tracking
 
-| Command | Beschrijving |
-|---|---|
-| `/appdev:new-app` | Start een nieuwe app |
-| `/appdev:APPNAAM` | Open bestaande app |
-| `/appdev:list` | Toon alle apps |
-| `/appdev:preview` | Start live preview |
-| `/appdev:design` | Design fase starten |
-| `/appdev:screens` | Schermen overzicht |
-| `/appdev:test` | Tests runnen |
-| `/appdev:build-ios` | iOS build |
-| `/appdev:build-android` | Android build |
-| `/appdev:status` | Project status |
-| `/appdev:todo` | Todo lijst |
-| `/appdev:help` | Alle commands |
+Each app maintains its own `.claude/` folder with project-specific context:
 
-Zie `Claude/docs/COMMANDS.md` voor de volledige lijst.
+- `project-brief.md` -- Purpose, audience, features (set during intake)
+- `session-log.md` -- What happened in each session
+- `design-decisions.md` -- Why X was chosen over Y
+- `todo.md` -- Open work items
 
-## Tech Stack
+---
 
-| | Tool |
-|---|---|
-| **Framework** | React Native + Expo |
-| **Taal** | TypeScript |
-| **Navigatie** | Expo Router |
-| **State** | Zustand + TanStack Query |
-| **UI** | Custom design system |
-| **Animaties** | Reanimated 3 |
-| **Forms** | React Hook Form + Zod |
-| **Testing** | Jest + RNTL |
-| **Build** | EAS Build |
+## Code Standards
 
-## Platform Targets
+- **TypeScript required** -- `.ts` / `.tsx` only, no plain JavaScript
+- **Functional components** -- React hooks, no class components
+- **Named exports** -- except screen components (default export for Expo Router)
+- **Absolute imports** -- via `@/` prefix
+- **ESLint + Prettier** enforced -- auto-format, zero lint errors
 
-You don't need every toolchain installed to start building. Pick the loop that matches what you have:
+### File Naming Conventions
 
-| Target | Command | Requires | Notes |
-|---|---|---|---|
-| **Expo Web (browser)** | `/appdev:preview` | Just Node.js | **Recommended default.** Fastest hot-reload loop. Drives most design + logic iteration. |
-| **Expo Go on iPhone** | `/appdev:preview` then scan QR | iPhone with Expo Go app | Real iOS validation, **no Xcode needed**. Best fallback if you can't install Xcode. |
-| **iOS Simulator** | `/appdev:preview-ios` | Xcode | Optional. Native simulator on your Mac. |
-| **Android Emulator** | `/appdev:preview-android` | Android Studio | Optional. Native emulator on your Mac. |
-| **iOS local build** | `/appdev:build-ios` | Xcode | Optional. Cloud alternative: `npx eas build --platform ios` (no `--local`). |
-| **Android local build** | `/appdev:build-android` | Android Studio + JDK | Optional. Cloud alternative same as above. |
+| Type | Convention | Example |
+|------|-----------|---------|
+| Components | PascalCase | `Button.tsx`, `HeaderCard.tsx` |
+| Hooks | `use` prefix | `useAuth.ts`, `useTheme.ts` |
+| Utils/services | camelCase | `apiClient.ts`, `formatDate.ts` |
+| Screens | `Screen` suffix | `HomeScreen.tsx` |
+| Types | `.types.ts` suffix | `User.types.ts` |
 
-**No Xcode? No problem.** Use Expo Web for design iteration and Expo Go on a physical iPhone for native validation. EAS Build (cloud) handles release builds without local Xcode.
+---
 
-If iCloud blocks the App Store install of Xcode, you can download Xcode `.xip` directly from [developer.apple.com](https://developer.apple.com/download) using a free Apple Developer account (separate from iCloud).
+## Troubleshooting
 
-## Vereisten
+See `Claude/docs/TROUBLESHOOTING.md` for solutions to common issues including Metro bundler problems, simulator connectivity, and build failures.
 
-- macOS (Mac mini, MacBook, iMac)
-- Node.js 18+
-- Claude Code
-- Xcode — *optional*, only for iOS Simulator and local iOS builds (see Platform Targets above)
-- Android Studio — *optional*, only for Android Emulator and local Android builds
+---
 
-Zie `Claude/docs/SETUP.md` voor de volledige installatie handleiding.
+## License
+
+This project is provided under the [MIT License](LICENSE).
+
+---
+
+## Author
+
+**k1bot2026**
