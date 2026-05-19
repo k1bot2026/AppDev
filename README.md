@@ -180,6 +180,20 @@ This starts an interactive intake process: purpose, audience, platform, features
 
 Six specialized Claude Code agents collaborate through the Agent Teams system. Each agent handles a distinct phase of the development lifecycle.
 
+```mermaid
+flowchart TD
+    Lead[Lead Agent] --> UI[UI/UX Designer]
+    Lead --> FE[Frontend Dev]
+    Lead --> BE[Backend Dev]
+    Lead --> QA[QA Tester]
+    Lead --> DevOps[DevOps]
+    UI --> |Design Specs| FE
+    FE --> |Features| QA
+    BE --> |APIs| QA
+    QA --> |Reports| Lead
+    DevOps --> |Builds| Lead
+```
+
 | Agent | Role | Active During |
 |-------|------|---------------|
 | **Lead Agent** | Orchestrates workflows, delegates tasks, manages sessions | All commands |
